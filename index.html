@@ -1,0 +1,3394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete EMS - Enterprise Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+    <style>
+        /* ========== PINK & BLUE THEME ========== */
+        :root {
+            --pink-primary: #ff4d8d;
+            --pink-secondary: #ff85b3;
+            --pink-light: #ffc2d6;
+            --pink-extra-light: #ffeaf2;
+            --pink-dark: #e60073;
+            
+            --blue-primary: #4d94ff;
+            --blue-secondary: #85b8ff;
+            --blue-light: #c2d9ff;
+            --blue-extra-light: #eaf2ff;
+            --blue-dark: #0066e6;
+            
+            --white: #ffffff;
+            --gray-light: #f8f9fa;
+            --gray-medium: #e9ecef;
+            --gray-dark: #6c757d;
+            --black: #343a40;
+            
+            --gradient-pink: linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-secondary) 100%);
+            --gradient-blue: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-secondary) 100%);
+            --gradient-mixed: linear-gradient(135deg, var(--pink-primary) 0%, var(--blue-primary) 100%);
+        }
+        
+        /* ========== BASE STYLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-light);
+            color: var(--black);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+        
+        /* ========== LAYOUT ========== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 280px;
+            background: var(--white);
+            border-right: 3px solid var(--pink-light);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 5px 0 20px rgba(255, 77, 141, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            background: var(--gradient-mixed);
+            border-bottom: 3px solid var(--white);
+            position: relative;
+        }
+        
+        .sidebar-header h3 {
+            color: var(--white);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .menu-toggle {
+            display: none;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-section {
+            padding: 15px 25px 8px;
+            color: var(--pink-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            background: var(--pink-extra-light);
+            margin: 10px 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--pink-primary);
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: var(--gray-dark);
+            text-decoration: none;
+            margin: 2px 15px;
+            border-radius: 8px;
+            gap: 15px;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .menu-item:hover {
+            background: var(--blue-extra-light);
+            color: var(--blue-dark);
+            transform: translateX(5px);
+            border-left-color: var(--blue-primary);
+        }
+        
+        .menu-item.active {
+            background: var(--gradient-pink);
+            color: var(--white);
+            box-shadow: 0 5px 15px rgba(255, 77, 141, 0.3);
+            border-left-color: var(--white);
+        }
+        
+        .menu-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .menu-text {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .menu-badge {
+            background: var(--white);
+            color: var(--pink-primary);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 25px;
+            text-align: center;
+        }
+        
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+        
+        .page-title {
+            color: var(--pink-dark);
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .page-title-icon {
+            background: var(--gradient-pink);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .date-display {
+            background: var(--blue-extra-light);
+            color: var(--blue-dark);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            border: 2px solid var(--blue-light);
+            white-space: nowrap;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--gradient-blue);
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            white-space: nowrap;
+        }
+        
+        /* ========== MODULE VIEWS ========== */
+        .module-view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .module-view.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ========== STATS CARDS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 77, 141, 0.15);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-pink);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: white;
+            background: var(--gradient-pink);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--pink-dark);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: var(--gray-dark);
+            margin-bottom: 10px;
+        }
+        
+        /* ========== TABLES ========== */
+        .table-container {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--blue-light);
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        .table-header {
+            padding: 20px 25px;
+            background: var(--blue-extra-light);
+            border-bottom: 2px solid var(--blue-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .table-title {
+            color: var(--blue-dark);
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-pink);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 77, 141, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--gradient-blue);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--pink-light);
+            color: var(--pink-dark);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .table-content {
+            padding: 0;
+            overflow-x: auto;
+        }
+        
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        .custom-table th {
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--pink-dark);
+            border-bottom: 3px solid var(--pink-light);
+            background: var(--pink-extra-light);
+        }
+        
+        .custom-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--gray-medium);
+        }
+        
+        .custom-table tbody tr:hover {
+            background: var(--blue-extra-light);
+        }
+        
+        /* ========== STATUS BADGES ========== */
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .badge-success {
+            background: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+        }
+        
+        .badge-warning {
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+        }
+        
+        .badge-danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+        }
+        
+        .badge-info {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+        
+        /* ========== FORMS ========== */
+        .form-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--blue-light);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .form-title {
+            color: var(--blue-dark);
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--blue-dark);
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--blue-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--blue-primary);
+            box-shadow: 0 0 0 3px rgba(77, 148, 255, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        /* ========== MODALS ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--white);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 3px solid var(--pink-light);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            background: var(--gradient-mixed);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        /* ========== CHARTS ========== */
+        .chart-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--blue-light);
+            margin-bottom: 30px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .chart-title {
+            color: var(--blue-dark);
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* ========== KANBAN ========== */
+        .kanban-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+            margin-bottom: 30px;
+        }
+        
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .kanban-column {
+            background: var(--gray-light);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid var(--pink-light);
+            min-height: 500px;
+        }
+        
+        .kanban-column-header {
+            background: var(--gradient-pink);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .kanban-task {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--blue-primary);
+            cursor: move;
+            transition: transform 0.3s ease;
+        }
+        
+        .kanban-task:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* ========== SEARCH ========== */
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid var(--blue-light);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--blue-primary);
+        }
+        
+        /* ========== AVATARS ========== */
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .avatar-primary {
+            background: var(--gradient-pink);
+        }
+        
+        .avatar-secondary {
+            background: var(--gradient-blue);
+        }
+        
+        /* ========== PAGINATION ========== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            border-top: 2px solid var(--gray-medium);
+            flex-wrap: wrap;
+        }
+        
+        .page-link {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--pink-light);
+            border-radius: 10px;
+            color: var(--pink-dark);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .page-link:hover {
+            background: var(--pink-extra-light);
+            border-color: var(--pink-primary);
+        }
+        
+        .page-link.active {
+            background: var(--gradient-pink);
+            color: white;
+            border-color: var(--pink-primary);
+        }
+        
+        /* ========== NOTIFICATIONS ========== */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 350px;
+        }
+        
+        .notification {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--pink-primary);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-success {
+            border-left-color: #27ae60;
+        }
+        
+        .notification-error {
+            border-left-color: #e74c3c;
+        }
+        
+        .notification-info {
+            border-left-color: var(--blue-primary);
+        }
+        
+        /* ========== CARD VIEW FOR MOBILE ========== */
+        .card-view {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .card-item {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+        }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1200px) {
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .sidebar-header {
+                padding-right: 60px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .kanban-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .top-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .user-profile {
+                justify-content: center;
+            }
+            
+            .date-display {
+                text-align: center;
+            }
+            
+            .page-title {
+                font-size: 1.5rem;
+            }
+            
+            .table-actions {
+                justify-content: center;
+            }
+            
+            .custom-table {
+                display: block;
+            }
+            
+            .card-view {
+                display: grid;
+            }
+            
+            .table-content {
+                display: none;
+            }
+            
+            .chart-container {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 10px;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .modal {
+                max-width: 95%;
+            }
+            
+            .modal-body {
+                padding: 20px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .kanban-column {
+                padding: 15px;
+                min-height: 400px;
+            }
+        }
+        
+        @media (max-width: 375px) {
+            .page-title {
+                font-size: 1.3rem;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+            }
+        }
+        
+        /* ========== UTILITIES ========== */
+        .d-flex { display: flex; }
+        .align-items-center { align-items: center; }
+        .justify-content-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .ms-3 { margin-left: 12px; }
+        .mb-3 { margin-bottom: 12px; }
+        .text-muted { color: var(--gray-dark); }
+        .small { font-size: 0.85rem; }
+        .text-center { text-align: center; }
+        
+        /* ========== LOADING ========== */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--pink-light);
+            border-top: 3px solid var(--pink-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* ========== MOBILE TABLE CARD ========== */
+        .mobile-card {
+            display: none;
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+        }
+        
+        .mobile-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-medium);
+        }
+        
+        .mobile-card-body {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .mobile-card-field {
+            margin-bottom: 10px;
+        }
+        
+        .mobile-card-label {
+            font-weight: 600;
+            color: var(--pink-dark);
+            font-size: 0.9rem;
+        }
+        
+        .mobile-card-value {
+            color: var(--gray-dark);
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-card {
+                display: block;
+            }
+            
+            .custom-table {
+                display: none;
+            }
+        }
+        
+        /* ========== SIDEBAR OVERLAY ========== */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        /* ========== GANTT CHART ========== */
+        .gantt-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--blue-light);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        .gantt-chart {
+            min-width: 800px;
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+        
+        .gantt-bar {
+            position: absolute;
+            height: 30px;
+            border-radius: 5px;
+            background: var(--gradient-pink);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .gantt-timeline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--gray-light);
+            border-bottom: 2px solid var(--blue-light);
+            display: flex;
+        }
+        
+        .gantt-month {
+            flex: 1;
+            border-right: 1px solid var(--gray-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--blue-dark);
+        }
+        
+        .status-selector {
+            padding: 4px 10px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .status-selector:hover {
+            transform: scale(1.05);
+        }
+        
+        /* ========== ATTENDANCE STATUS SELECTOR ========== */
+        .attendance-status {
+            display: inline-flex;
+            gap: 5px;
+        }
+        
+        .status-option {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .status-option:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status-present {
+            background: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+        }
+        
+        .status-present:hover {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-absent {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+        }
+        
+        .status-absent:hover {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status-late {
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+        }
+        
+        .status-late:hover {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .status-leave {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+        
+        .status-leave:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* ========== DASHBOARD ENHANCEMENTS ========== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--pink-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay">
+        <!-- Modals will be inserted here -->
+    </div>
+    
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-building"></i> Complete EMS</h3>
+                <small>Enterprise Management System</small>
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <!-- Dashboard -->
+                <div class="menu-section">Dashboard</div>
+                <a class="menu-item active" data-module="dashboard">
+                    <i class="fas fa-tachometer-alt menu-icon"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <!-- HR Management -->
+                <div class="menu-section">HR Management</div>
+                <a class="menu-item" data-module="hr-dashboard">
+                    <i class="fas fa-chart-pie menu-icon"></i>
+                    <span class="menu-text">HR Dashboard</span>
+                </a>
+                <a class="menu-item" data-module="employees">
+                    <i class="fas fa-users menu-icon"></i>
+                    <span class="menu-text">Employees</span>
+                    <span class="menu-badge" id="employeeCount">0</span>
+                </a>
+                <a class="menu-item" data-module="attendance">
+                    <i class="fas fa-calendar-check menu-icon"></i>
+                    <span class="menu-text">Attendance</span>
+                </a>
+                <a class="menu-item" data-module="leave">
+                    <i class="fas fa-calendar-day menu-icon"></i>
+                    <span class="menu-text">Leave Requests</span>
+                    <span class="menu-badge" id="leaveCount">0</span>
+                </a>
+                
+                <!-- Project Management -->
+                <div class="menu-section">Project Management</div>
+                <a class="menu-item" data-module="projects">
+                    <i class="fas fa-project-diagram menu-icon"></i>
+                    <span class="menu-text">Projects</span>
+                    <span class="menu-badge" id="projectCount">0</span>
+                </a>
+                <a class="menu-item" data-module="tasks">
+                    <i class="fas fa-tasks menu-icon"></i>
+                    <span class="menu-text">Tasks</span>
+                </a>
+                <a class="menu-item" data-module="gantt">
+                    <i class="fas fa-chart-bar menu-icon"></i>
+                    <span class="menu-text">Gantt Chart</span>
+                </a>
+                
+                <!-- Inventory -->
+                <div class="menu-section">Inventory</div>
+                <a class="menu-item" data-module="inventory">
+                    <i class="fas fa-boxes menu-icon"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <!-- Finance -->
+                <div class="menu-section">Finance</div>
+                <a class="menu-item" data-module="finance">
+                    <i class="fas fa-chart-line menu-icon"></i>
+                    <span class="menu-text">Finance</span>
+                </a>
+                <a class="menu-item" data-module="invoices">
+                    <i class="fas fa-file-invoice-dollar menu-icon"></i>
+                    <span class="menu-text">Invoices</span>
+                </a>
+                
+                <!-- CRM -->
+                <div class="menu-section">CRM</div>
+                <a class="menu-item" data-module="customers">
+                    <i class="fas fa-address-book menu-icon"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a class="menu-item" data-module="leads">
+                    <i class="fas fa-bullseye menu-icon"></i>
+                    <span class="menu-text">Leads</span>
+                </a>
+                
+                <!-- Settings -->
+                <div class="menu-section">Settings</div>
+                <a class="menu-item" data-module="settings">
+                    <i class="fas fa-cog menu-icon"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <button class="btn btn-outline d-lg-none me-2" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="page-title-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <span id="pageTitle">Dashboard</span>
+                </div>
+                
+                <div class="top-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <div class="search-box">
+                        <input type="text" class="search-input" id="globalSearch" placeholder="Search...">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                    <div class="user-profile">
+                        <div class="avatar avatar-primary">AJ</div>
+                        <span>Admin User</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Module Views -->
+            <div id="moduleViews">
+                <!-- Dashboard View -->
+                <div class="module-view active" id="dashboardView">
+                    <div class="stats-grid" id="dashboardStats">
+                        <!-- Stats will be populated by JavaScript -->
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <div class="chart-title">
+                                        <i class="fas fa-chart-line"></i>
+                                        Revenue Trend
+                                    </div>
+                                    <select class="form-control" style="width: 150px;" id="revenuePeriod" onchange="updateRevenueChart()">
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <div class="chart-title">
+                                        <i class="fas fa-chart-pie"></i>
+                                        Department Distribution
+                                    </div>
+                                </div>
+                                <canvas id="departmentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-history"></i>
+                                Recent Activities
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('activity')">
+                                    <i class="fas fa-plus"></i> Add Activity
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="activitiesTable">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                        <th>Module</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Activities will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Activities -->
+                        <div id="activitiesMobileView">
+                            <!-- Activities mobile cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Employees View -->
+                <div class="module-view" id="employeesView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-users"></i>
+                                Employee Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('employee')">
+                                    <i class="fas fa-plus"></i> Add Employee
+                                </button>
+                                <button class="btn btn-outline" onclick="exportData('employees')">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                                <div class="search-box">
+                                    <input type="text" class="search-input" id="employeeSearch" placeholder="Search employees..." oninput="searchEmployees()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="employeesTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Position</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Employees will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Employees -->
+                        <div id="employeesMobileView">
+                            <!-- Employees mobile cards will be populated by JavaScript -->
+                        </div>
+                        <div class="pagination" id="employeePagination">
+                            <!-- Pagination will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Attendance View -->
+                <div class="module-view" id="attendanceView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-calendar-check"></i>
+                                Attendance Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('attendance')">
+                                    <i class="fas fa-plus"></i> Mark Attendance
+                                </button>
+                                <div class="search-box">
+                                    <input type="date" class="search-input" id="attendanceDate" onchange="filterAttendance()">
+                                </div>
+                                <div class="search-box">
+                                    <select class="search-input" id="attendanceEmployee" onchange="filterAttendance()">
+                                        <option value="">All Employees</option>
+                                        <!-- Employee options will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="attendanceTable">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Date</th>
+                                        <th>Check In</th>
+                                        <th>Check Out</th>
+                                        <th>Hours</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Attendance records will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Attendance -->
+                        <div id="attendanceMobileView">
+                            <!-- Attendance mobile cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Leave Requests View -->
+                <div class="module-view" id="leaveView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-calendar-day"></i>
+                                Leave Requests
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('leave')">
+                                    <i class="fas fa-plus"></i> Apply for Leave
+                                </button>
+                                <select class="form-control" style="width: 150px;" onchange="filterLeaves(this.value)">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="leaveTable">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Leave Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Days</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Leave requests will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Leaves -->
+                        <div id="leaveMobileView">
+                            <!-- Leave mobile cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Projects View -->
+                <div class="module-view" id="projectsView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-project-diagram"></i>
+                                Project Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('project')">
+                                    <i class="fas fa-plus"></i> New Project
+                                </button>
+                                <select class="form-control" style="width: 150px;" onchange="filterProjects(this.value)">
+                                    <option value="all">All Projects</option>
+                                    <option value="active">Active</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="on-hold">On Hold</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="projectsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Project ID</th>
+                                        <th>Project Name</th>
+                                        <th>Client</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Budget</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Projects will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Projects -->
+                        <div id="projectsMobileView">
+                            <!-- Projects mobile cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tasks View -->
+                <div class="module-view" id="tasksView">
+                    <div class="kanban-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-tasks"></i>
+                                Tasks Board (Kanban)
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('task')">
+                                    <i class="fas fa-plus"></i> Add Task
+                                </button>
+                                <select class="form-control" style="width: 150px;" onchange="filterTasks(this.value)">
+                                    <option value="all">All Tasks</option>
+                                    <option value="high">High Priority</option>
+                                    <option value="medium">Medium Priority</option>
+                                    <option value="low">Low Priority</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="kanban-board" id="kanbanBoard">
+                            <!-- Kanban columns will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gantt Chart View -->
+                <div class="module-view" id="ganttView">
+                    <div class="gantt-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Project Gantt Chart
+                            </div>
+                            <div class="table-actions">
+                                <select class="form-control" style="width: 200px;" id="ganttFilter" onchange="updateGanttChart()">
+                                    <option value="all">All Projects</option>
+                                    <option value="active">Active Projects</option>
+                                    <option value="upcoming">Upcoming Projects</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="gantt-chart" id="ganttChart">
+                            <!-- Gantt chart will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventory View -->
+                <div class="module-view" id="inventoryView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-boxes"></i>
+                                Inventory Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('inventory')">
+                                    <i class="fas fa-plus"></i> Add Item
+                                </button>
+                                <button class="btn btn-secondary" onclick="openAddModal('stock')">
+                                    <i class="fas fa-arrow-down"></i> Stock In
+                                </button>
+                                <div class="search-box">
+                                    <input type="text" class="search-input" id="inventorySearch" placeholder="Search inventory..." oninput="searchInventory()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="inventoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>SKU</th>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Total Value</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Inventory items will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Mobile Card View for Inventory -->
+                        <div id="inventoryMobileView">
+                            <!-- Inventory mobile cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Finance View -->
+                <div class="module-view" id="financeView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-chart-line"></i>
+                                Finance Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('transaction')">
+                                    <i class="fas fa-plus"></i> Add Transaction
+                                </button>
+                                <div class="search-box">
+                                    <input type="month" class="search-input" id="financeMonth" onchange="filterFinance()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="financeTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Finance records will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customers View -->
+                <div class="module-view" id="customersView">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <i class="fas fa-address-book"></i>
+                                Customer Management
+                            </div>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openAddModal('customer')">
+                                    <i class="fas fa-plus"></i> Add Customer
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-content">
+                            <table class="custom-table" id="customersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Company</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Customers will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings View -->
+                <div class="module-view" id="settingsView">
+                    <div class="form-container">
+                        <div class="form-title">
+                            <i class="fas fa-cog"></i>
+                            System Settings
+                        </div>
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" name="companyName" value="Complete EMS">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">System Theme</label>
+                                <select class="form-control" name="theme">
+                                    <option value="pink-blue" selected>Pink & Blue</option>
+                                    <option value="dark">Dark Mode</option>
+                                    <option value="light">Light Mode</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Notifications</label>
+                                <div>
+                                    <input type="checkbox" name="emailNotifications" checked> Enable email notifications
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Auto Logout (minutes)</label>
+                                <input type="number" class="form-control" name="autoLogout" value="30" min="5" max="240">
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <button type="button" class="btn btn-outline" onclick="resetSettings()">Reset</button>
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== GLOBAL VARIABLES ==========
+        const appData = {
+            employees: [],
+            attendance: [],
+            leaves: [],
+            projects: [],
+            tasks: [],
+            inventory: [],
+            activities: [],
+            customers: [],
+            leads: [],
+            invoices: [],
+            transactions: [],
+            settings: {
+                companyName: "Complete EMS",
+                theme: "pink-blue",
+                emailNotifications: true,
+                autoLogout: 30
+            },
+            currentPage: 1,
+            itemsPerPage: 10,
+            currentModule: 'dashboard',
+            revenueChart: null,
+            departmentChart: null,
+            ganttProjects: []
+        };
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Initialize date
+            updateDate();
+            
+            // Initialize sidebar navigation
+            initializeNavigation();
+            
+            // Initialize search
+            initializeSearch();
+            
+            // Load sample data
+            loadSampleData();
+            
+            // Update badge counts
+            updateBadgeCounts();
+            
+            // Initialize charts
+            initializeCharts();
+            
+            // Initialize mobile view
+            initializeMobileView();
+            
+            // Load dashboard stats
+            loadDashboardStats();
+            
+            // Load initial data
+            loadModuleData('dashboard');
+            
+            // Start auto-refresh for date
+            setInterval(updateDate, 60000);
+            
+            // Add welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to Complete EMS! System is ready.', 'success');
+                addActivity('System initialized successfully', 'system');
+            }, 1000);
+            
+            // Initialize settings form
+            loadSettings();
+        }
+
+        // ========== SIDEBAR TOGGLE ==========
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // ========== DATE & TIME ==========
+        function updateDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('currentDate').textContent = 
+                now.toLocaleDateString('en-US', options);
+        }
+
+        // ========== NAVIGATION ==========
+        function initializeNavigation() {
+            const menuItems = document.querySelectorAll('.menu-item');
+            const moduleViews = document.querySelectorAll('.module-view');
+            const pageTitle = document.getElementById('pageTitle');
+            
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get module name
+                    const module = this.getAttribute('data-module');
+                    appData.currentModule = module;
+                    
+                    // Update active menu item
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Hide all views
+                    moduleViews.forEach(view => view.classList.remove('active'));
+                    
+                    // Show selected view
+                    const viewId = module + 'View';
+                    const targetView = document.getElementById(viewId);
+                    if (targetView) {
+                        targetView.classList.add('active');
+                        
+                        // Update page title
+                        const menuText = this.querySelector('.menu-text').textContent;
+                        pageTitle.textContent = menuText;
+                        
+                        // Update page title icon
+                        const icon = this.querySelector('.menu-icon').className;
+                        document.querySelector('.page-title-icon i').className = icon.replace('menu-icon', '');
+                        
+                        // Load module data
+                        loadModuleData(module);
+                    }
+                    
+                    // Close sidebar on mobile
+                    if (window.innerWidth < 1200) {
+                        toggleSidebar();
+                    }
+                });
+            });
+        }
+
+        // ========== LOAD MODULE DATA ==========
+        function loadModuleData(module) {
+            switch(module) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'employees':
+                    loadEmployees();
+                    break;
+                case 'attendance':
+                    loadAttendance();
+                    break;
+                case 'leave':
+                    loadLeaves();
+                    break;
+                case 'projects':
+                    loadProjects();
+                    break;
+                case 'tasks':
+                    loadTasks();
+                    break;
+                case 'gantt':
+                    loadGanttChart();
+                    break;
+                case 'inventory':
+                    loadInventory();
+                    break;
+                case 'finance':
+                    loadFinance();
+                    break;
+                case 'customers':
+                    loadCustomers();
+                    break;
+            }
+            
+            // Load mobile view if on mobile
+            if (window.innerWidth < 768) {
+                loadMobileView(module);
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        function loadDashboard() {
+            loadDashboardStats();
+            loadActivities();
+            loadActivitiesMobileView();
+        }
+
+        function loadDashboardStats() {
+            const statsGrid = document.getElementById('dashboardStats');
+            if (!statsGrid) return;
+            
+            const totalEmployees = appData.employees.length;
+            const totalProjects = appData.projects.length;
+            const activeProjects = appData.projects.filter(p => p.status === 'in-progress').length;
+            const pendingLeaves = appData.leaves.filter(l => l.status === 'pending').length;
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value">${totalEmployees}</div>
+                    <div class="stat-label">Total Employees</div>
+                    <div class="small text-muted">${appData.employees.filter(e => e.status === 'active').length} Active</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--gradient-blue);">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="stat-value">${totalProjects}</div>
+                    <div class="stat-label">Total Projects</div>
+                    <div class="small text-muted">${activeProjects} Active</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value">$185K</div>
+                    <div class="stat-label">Monthly Revenue</div>
+                    <div class="small text-muted">+12% from last month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f39c12, #f1c40f);">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-value">${pendingLeaves}</div>
+                    <div class="stat-label">Pending Leaves</div>
+                    <div class="small text-muted">Require approval</div>
+                </div>
+            `;
+        }
+
+        function loadActivities() {
+            const tableBody = document.querySelector('#activitiesTable tbody');
+            if (!tableBody) return;
+            
+            // Sort activities by date (newest first)
+            const sortedActivities = [...appData.activities].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            ).slice(0, 10);
+            
+            tableBody.innerHTML = sortedActivities.map(activity => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">SY</div>
+                            <div class="ms-3">
+                                <strong>System</strong>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${activity.action}</td>
+                    <td>${activity.module.charAt(0).toUpperCase() + activity.module.slice(1)}</td>
+                    <td>${new Date(activity.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                    <td>
+                        <span class="status-badge badge-success">Success</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== EMPLOYEES ==========
+        function loadEmployees() {
+            const tableBody = document.querySelector('#employeesTable tbody');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = appData.employees.map(emp => `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                            <div class="ms-3">
+                                <strong>${emp.name}</strong>
+                                <div class="text-muted small">${emp.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${emp.department}</td>
+                    <td>${emp.position}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.phone}</td>
+                    <td>
+                        <span class="status-badge ${emp.status === 'active' ? 'badge-success' : emp.status === 'on-leave' ? 'badge-warning' : 'badge-danger'}">
+                            ${emp.status.charAt(0).toUpperCase() + emp.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-secondary" onclick="viewEmployee('${emp.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="editEmployee('${emp.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="deleteEmployee('${emp.id}')" style="color: var(--pink-dark);">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update employee count badge
+            document.getElementById('employeeCount').textContent = appData.employees.length;
+            
+            // Load mobile view
+            loadEmployeesMobileView();
+        }
+
+        // ========== ATTENDANCE ==========
+        function loadAttendance() {
+            const tableBody = document.querySelector('#attendanceTable tbody');
+            const employeeSelect = document.getElementById('attendanceEmployee');
+            
+            if (!tableBody) return;
+            
+            // Populate employee dropdown
+            if (employeeSelect) {
+                employeeSelect.innerHTML = `
+                    <option value="">All Employees</option>
+                    ${appData.employees.map(emp => `
+                        <option value="${emp.id}">${emp.name}</option>
+                    `).join('')}
+                `;
+            }
+            
+            tableBody.innerHTML = appData.attendance.map(att => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">${att.employeeName.split(' ').map(n => n[0]).join('')}</div>
+                            <div class="ms-3">
+                                <strong>${att.employeeName}</strong>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${att.date}</td>
+                    <td>${att.checkIn}</td>
+                    <td>${att.checkOut}</td>
+                    <td>${att.hours}</td>
+                    <td>
+                        <div class="attendance-status">
+                            <span class="status-option ${att.status === 'present' ? 'status-present' : att.status === 'absent' ? 'status-absent' : att.status === 'late' ? 'status-late' : 'status-leave'} ${att.status === 'present' ? 'active' : ''}"
+                                onclick="updateAttendanceStatus('${att.id}', 'present')">
+                                Present
+                            </span>
+                            <span class="status-option ${att.status === 'absent' ? 'status-absent active' : 'status-absent'}"
+                                onclick="updateAttendanceStatus('${att.id}', 'absent')">
+                                Absent
+                            </span>
+                            <span class="status-option ${att.status === 'late' ? 'status-late active' : 'status-late'}"
+                                onclick="updateAttendanceStatus('${att.id}', 'late')">
+                                Late
+                            </span>
+                            <span class="status-option ${att.status === 'leave' ? 'status-leave active' : 'status-leave'}"
+                                onclick="updateAttendanceStatus('${att.id}', 'leave')">
+                                Leave
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-secondary" onclick="viewAttendance('${att.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="editAttendance('${att.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Load mobile view
+            loadAttendanceMobileView();
+        }
+
+        function updateAttendanceStatus(attendanceId, status) {
+            const attendance = appData.attendance.find(a => a.id === attendanceId);
+            if (attendance) {
+                attendance.status = status;
+                showNotification(`Attendance status updated to ${status}`, 'success');
+                addActivity(`Updated attendance status for ${attendance.employeeName} to ${status}`, 'attendance');
+                loadAttendance();
+                
+                // Update mobile view if on mobile
+                if (window.innerWidth < 768) {
+                    loadAttendanceMobileView();
+                }
+            }
+        }
+
+        function filterAttendance() {
+            const date = document.getElementById('attendanceDate').value;
+            const employeeId = document.getElementById('attendanceEmployee').value;
+            
+            let filtered = appData.attendance;
+            
+            if (date) {
+                filtered = filtered.filter(att => att.date === date);
+            }
+            
+            if (employeeId) {
+                filtered = filtered.filter(att => att.employeeId === employeeId);
+            }
+            
+            const tableBody = document.querySelector('#attendanceTable tbody');
+            if (tableBody) {
+                tableBody.innerHTML = filtered.map(att => `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar avatar-primary">${att.employeeName.split(' ').map(n => n[0]).join('')}</div>
+                                <div class="ms-3">
+                                    <strong>${att.employeeName}</strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${att.date}</td>
+                        <td>${att.checkIn}</td>
+                        <td>${att.checkOut}</td>
+                        <td>${att.hours}</td>
+                        <td>
+                            <div class="attendance-status">
+                                <span class="status-option ${att.status === 'present' ? 'status-present active' : 'status-present'}"
+                                    onclick="updateAttendanceStatus('${att.id}', 'present')">
+                                    Present
+                                </span>
+                                <span class="status-option ${att.status === 'absent' ? 'status-absent active' : 'status-absent'}"
+                                    onclick="updateAttendanceStatus('${att.id}', 'absent')">
+                                    Absent
+                                </span>
+                                <span class="status-option ${att.status === 'late' ? 'status-late active' : 'status-late'}"
+                                    onclick="updateAttendanceStatus('${att.id}', 'late')">
+                                    Late
+                                </span>
+                                <span class="status-option ${att.status === 'leave' ? 'status-leave active' : 'status-leave'}"
+                                    onclick="updateAttendanceStatus('${att.id}', 'leave')">
+                                    Leave
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-secondary" onclick="viewAttendance('${att.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="editAttendance('${att.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // ========== LEAVES ==========
+        function loadLeaves() {
+            const tableBody = document.querySelector('#leaveTable tbody');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = appData.leaves.map(leave => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">${leave.employeeName.split(' ').map(n => n[0]).join('')}</div>
+                            <div class="ms-3">
+                                <strong>${leave.employeeName}</strong>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${leave.type.charAt(0).toUpperCase() + leave.type.slice(1)} Leave</td>
+                    <td>${leave.fromDate}</td>
+                    <td>${leave.toDate}</td>
+                    <td>${leave.days} days</td>
+                    <td>${leave.reason}</td>
+                    <td>
+                        <span class="status-badge ${leave.status === 'approved' ? 'badge-success' : leave.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
+                            ${leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            ${leave.status === 'pending' ? `
+                                <button class="btn btn-sm btn-success" onclick="updateLeaveStatus('${leave.id}', 'approved')">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="updateLeaveStatus('${leave.id}', 'rejected')">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-secondary" onclick="viewLeave('${leave.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update leave count badge
+            const pendingLeaves = appData.leaves.filter(l => l.status === 'pending').length;
+            document.getElementById('leaveCount').textContent = pendingLeaves;
+            
+            // Load mobile view
+            loadLeaveMobileView();
+        }
+
+        function updateLeaveStatus(leaveId, status) {
+            const leave = appData.leaves.find(l => l.id === leaveId);
+            if (leave) {
+                leave.status = status;
+                showNotification(`Leave request ${status}`, 'success');
+                addActivity(`Updated leave status for ${leave.employeeName} to ${status}`, 'leave');
+                loadLeaves();
+                
+                // Update mobile view if on mobile
+                if (window.innerWidth < 768) {
+                    loadLeaveMobileView();
+                }
+            }
+        }
+
+        // ========== PROJECTS ==========
+        function loadProjects() {
+            const tableBody = document.querySelector('#projectsTable tbody');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = appData.projects.map(proj => `
+                <tr>
+                    <td>${proj.id}</td>
+                    <td>
+                        <strong>${proj.name}</strong>
+                        <div class="text-muted small">${proj.client}</div>
+                    </td>
+                    <td>${proj.client}</td>
+                    <td>${proj.startDate}</td>
+                    <td>${proj.endDate}</td>
+                    <td>$${proj.budget ? parseInt(proj.budget).toLocaleString() : '0'}</td>
+                    <td>
+                        <div class="progress" style="height: 8px; width: 100px;">
+                            <div class="progress-bar" style="width: ${proj.progress}%; background: var(--gradient-pink);"></div>
+                        </div>
+                        <small>${proj.progress}%</small>
+                    </td>
+                    <td>
+                        <span class="status-badge ${proj.status === 'completed' ? 'badge-success' : proj.status === 'in-progress' ? 'badge-info' : 'badge-warning'}">
+                            ${proj.status.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-secondary" onclick="viewProject('${proj.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="editProject('${proj.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update project count badge
+            document.getElementById('projectCount').textContent = appData.projects.length;
+            
+            // Load mobile view
+            loadProjectsMobileView();
+        }
+
+        // ========== GANTT CHART ==========
+        function loadGanttChart() {
+            const ganttContainer = document.getElementById('ganttChart');
+            if (!ganttContainer) return;
+            
+            // Prepare gantt data
+            const ganttData = appData.projects.map(proj => {
+                const startDate = new Date(proj.startDate);
+                const endDate = new Date(proj.endDate);
+                const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+                
+                return {
+                    id: proj.id,
+                    name: proj.name,
+                    startDate: proj.startDate,
+                    endDate: proj.endDate,
+                    duration: duration,
+                    progress: proj.progress,
+                    status: proj.status
+                };
+            });
+            
+            // Create Gantt chart
+            ganttContainer.innerHTML = `
+                <div class="gantt-timeline">
+                    <div class="gantt-month">Jan</div>
+                    <div class="gantt-month">Feb</div>
+                    <div class="gantt-month">Mar</div>
+                    <div class="gantt-month">Apr</div>
+                    <div class="gantt-month">May</div>
+                    <div class="gantt-month">Jun</div>
+                    <div class="gantt-month">Jul</div>
+                    <div class="gantt-month">Aug</div>
+                    <div class="gantt-month">Sep</div>
+                    <div class="gantt-month">Oct</div>
+                    <div class="gantt-month">Nov</div>
+                    <div class="gantt-month">Dec</div>
+                </div>
+                ${ganttData.map((proj, index) => {
+                    const top = 60 + (index * 50);
+                    const startMonth = new Date(proj.startDate).getMonth();
+                    const endMonth = new Date(proj.endDate).getMonth();
+                    const width = ((endMonth - startMonth + 1) / 12) * 100;
+                    const left = (startMonth / 12) * 100;
+                    
+                    return `
+                        <div class="gantt-bar" style="top: ${top}px; left: ${left}%; width: ${width}%; background: ${proj.status === 'completed' ? 'var(--gradient-blue)' : proj.status === 'in-progress' ? 'var(--gradient-pink)' : 'linear-gradient(135deg, #f39c12, #f1c40f)'};">
+                            ${proj.name} (${proj.progress}%)
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function updateGanttChart() {
+            const filter = document.getElementById('ganttFilter').value;
+            let filteredProjects = appData.projects;
+            
+            if (filter === 'active') {
+                filteredProjects = filteredProjects.filter(p => p.status === 'in-progress');
+            } else if (filter === 'upcoming') {
+                filteredProjects = filteredProjects.filter(p => new Date(p.startDate) > new Date());
+            }
+            
+            const ganttContainer = document.getElementById('ganttChart');
+            if (!ganttContainer) return;
+            
+            // Prepare gantt data
+            const ganttData = filteredProjects.map(proj => {
+                const startDate = new Date(proj.startDate);
+                const endDate = new Date(proj.endDate);
+                const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+                
+                return {
+                    id: proj.id,
+                    name: proj.name,
+                    startDate: proj.startDate,
+                    endDate: proj.endDate,
+                    duration: duration,
+                    progress: proj.progress,
+                    status: proj.status
+                };
+            });
+            
+            // Update Gantt chart
+            ganttContainer.innerHTML = `
+                <div class="gantt-timeline">
+                    <div class="gantt-month">Jan</div>
+                    <div class="gantt-month">Feb</div>
+                    <div class="gantt-month">Mar</div>
+                    <div class="gantt-month">Apr</div>
+                    <div class="gantt-month">May</div>
+                    <div class="gantt-month">Jun</div>
+                    <div class="gantt-month">Jul</div>
+                    <div class="gantt-month">Aug</div>
+                    <div class="gantt-month">Sep</div>
+                    <div class="gantt-month">Oct</div>
+                    <div class="gantt-month">Nov</div>
+                    <div class="gantt-month">Dec</div>
+                </div>
+                ${ganttData.map((proj, index) => {
+                    const top = 60 + (index * 50);
+                    const startMonth = new Date(proj.startDate).getMonth();
+                    const endMonth = new Date(proj.endDate).getMonth();
+                    const width = ((endMonth - startMonth + 1) / 12) * 100;
+                    const left = (startMonth / 12) * 100;
+                    
+                    return `
+                        <div class="gantt-bar" style="top: ${top}px; left: ${left}%; width: ${width}%; background: ${proj.status === 'completed' ? 'var(--gradient-blue)' : proj.status === 'in-progress' ? 'var(--gradient-pink)' : 'linear-gradient(135deg, #f39c12, #f1c40f)'};">
+                            ${proj.name} (${proj.progress}%)
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        // ========== MOBILE VIEW FUNCTIONS ==========
+        function initializeMobileView() {
+            // Check if mobile and initialize touch events
+            if ('ontouchstart' in window || navigator.maxTouchPoints) {
+                document.addEventListener('touchstart', handleTouchStart, false);
+                document.addEventListener('touchmove', handleTouchMove, false);
+                
+                // Add swipe to refresh for mobile
+                let touchStartX = 0;
+                let touchStartY = 0;
+                
+                function handleTouchStart(e) {
+                    touchStartX = e.changedTouches[0].screenX;
+                    touchStartY = e.changedTouches[0].screenY;
+                }
+                
+                function handleTouchMove(e) {
+                    if (!touchStartX || !touchStartY) return;
+                    
+                    const touchEndX = e.changedTouches[0].screenX;
+                    const touchEndY = e.changedTouches[0].screenY;
+                    
+                    const diffX = touchStartX - touchEndX;
+                    const diffY = touchStartY - touchEndY;
+                    
+                    // Swipe left to open sidebar
+                    if (Math.abs(diffX) > Math.abs(diffY) && diffX > 50 && window.innerWidth < 1200) {
+                        document.getElementById('sidebar').classList.add('active');
+                        document.getElementById('sidebarOverlay').classList.add('active');
+                    }
+                }
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', handleResize);
+            
+            // Initial check
+            handleResize();
+        }
+
+        function handleResize() {
+            const isMobile = window.innerWidth < 768;
+            
+            // Toggle mobile-specific elements
+            document.querySelectorAll('.table-content').forEach(table => {
+                table.style.display = isMobile ? 'none' : 'block';
+            });
+            
+            document.querySelectorAll('.mobile-card').forEach(card => {
+                card.style.display = isMobile ? 'block' : 'none';
+            });
+        }
+
+        function loadMobileView(module) {
+            if (window.innerWidth >= 768) return;
+            
+            switch(module) {
+                case 'employees':
+                    loadEmployeesMobileView();
+                    break;
+                case 'attendance':
+                    loadAttendanceMobileView();
+                    break;
+                case 'leave':
+                    loadLeaveMobileView();
+                    break;
+                case 'projects':
+                    loadProjectsMobileView();
+                    break;
+                case 'inventory':
+                    loadInventoryMobileView();
+                    break;
+                case 'dashboard':
+                    loadActivitiesMobileView();
+                    break;
+            }
+        }
+
+        function loadEmployeesMobileView() {
+            const container = document.getElementById('employeesMobileView');
+            if (!container) return;
+            
+            container.innerHTML = appData.employees.map(emp => `
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                            <div class="ms-3">
+                                <strong>${emp.name}</strong>
+                                <div class="text-muted small">${emp.email}</div>
+                            </div>
+                        </div>
+                        <span class="status-badge ${emp.status === 'active' ? 'badge-success' : emp.status === 'on-leave' ? 'badge-warning' : 'badge-danger'}">
+                            ${emp.status.charAt(0).toUpperCase() + emp.status.slice(1)}
+                        </span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Employee ID</div>
+                            <div class="mobile-card-value">${emp.id}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Department</div>
+                            <div class="mobile-card-value">${emp.department}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Position</div>
+                            <div class="mobile-card-value">${emp.position}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Phone</div>
+                            <div class="mobile-card-value">${emp.phone}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-sm btn-secondary" onclick="viewEmployee('${emp.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="editEmployee('${emp.id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="deleteEmployee('${emp.id}')" style="color: var(--pink-dark);">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAttendanceMobileView() {
+            const container = document.getElementById('attendanceMobileView');
+            if (!container) return;
+            
+            container.innerHTML = appData.attendance.map(att => `
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <strong>${att.employeeName}</strong>
+                            <div class="text-muted small">${att.date}</div>
+                        </div>
+                        <span class="status-badge ${att.status === 'present' ? 'badge-success' : att.status === 'absent' ? 'badge-danger' : att.status === 'late' ? 'badge-warning' : 'badge-info'}">
+                            ${att.status.charAt(0).toUpperCase() + att.status.slice(1)}
+                        </span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Check In</div>
+                            <div class="mobile-card-value">${att.checkIn}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Check Out</div>
+                            <div class="mobile-card-value">${att.checkOut}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Hours</div>
+                            <div class="mobile-card-value">${att.hours} hours</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Status</div>
+                            <div class="mobile-card-value">
+                                <div class="attendance-status">
+                                    <span class="status-option ${att.status === 'present' ? 'status-present active' : 'status-present'}"
+                                        onclick="updateAttendanceStatus('${att.id}', 'present')">
+                                        P
+                                    </span>
+                                    <span class="status-option ${att.status === 'absent' ? 'status-absent active' : 'status-absent'}"
+                                        onclick="updateAttendanceStatus('${att.id}', 'absent')">
+                                        A
+                                    </span>
+                                    <span class="status-option ${att.status === 'late' ? 'status-late active' : 'status-late'}"
+                                        onclick="updateAttendanceStatus('${att.id}', 'late')">
+                                        L
+                                    </span>
+                                    <span class="status-option ${att.status === 'leave' ? 'status-leave active' : 'status-leave'}"
+                                        onclick="updateAttendanceStatus('${att.id}', 'leave')">
+                                        LV
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadLeaveMobileView() {
+            const container = document.getElementById('leaveMobileView');
+            if (!container) return;
+            
+            container.innerHTML = appData.leaves.map(leave => `
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <strong>${leave.employeeName}</strong>
+                            <div class="text-muted small">${leave.type.charAt(0).toUpperCase() + leave.type.slice(1)} Leave</div>
+                        </div>
+                        <span class="status-badge ${leave.status === 'approved' ? 'badge-success' : leave.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
+                            ${leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}
+                        </span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">From</div>
+                            <div class="mobile-card-value">${leave.fromDate}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">To</div>
+                            <div class="mobile-card-value">${leave.toDate}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Days</div>
+                            <div class="mobile-card-value">${leave.days} days</div>
+                        </div>
+                        <div class="mobile-card-field" style="grid-column: span 2;">
+                            <div class="mobile-card-label">Reason</div>
+                            <div class="mobile-card-value">${leave.reason}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        ${leave.status === 'pending' ? `
+                            <button class="btn btn-sm" style="background: #e8f5e9; color: #27ae60;" onclick="updateLeaveStatus('${leave.id}', 'approved')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-sm" style="background: #ffebee; color: #e74c3c;" onclick="updateLeaveStatus('${leave.id}', 'rejected')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-secondary" onclick="viewLeave('${leave.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadProjectsMobileView() {
+            const container = document.getElementById('projectsMobileView');
+            if (!container) return;
+            
+            container.innerHTML = appData.projects.map(proj => `
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <strong>${proj.name}</strong>
+                            <div class="text-muted small">${proj.client}</div>
+                        </div>
+                        <span class="status-badge ${proj.status === 'completed' ? 'badge-success' : proj.status === 'in-progress' ? 'badge-info' : 'badge-warning'}">
+                            ${proj.status.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                        </span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Project ID</div>
+                            <div class="mobile-card-value">${proj.id}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Budget</div>
+                            <div class="mobile-card-value">$${proj.budget ? parseInt(proj.budget).toLocaleString() : '0'}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Start Date</div>
+                            <div class="mobile-card-value">${proj.startDate}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">End Date</div>
+                            <div class="mobile-card-value">${proj.endDate}</div>
+                        </div>
+                        <div class="mobile-card-field" style="grid-column: span 2;">
+                            <div class="mobile-card-label">Progress</div>
+                            <div class="mobile-card-value">
+                                <div class="progress" style="height: 8px; margin-top: 5px;">
+                                    <div class="progress-bar" style="width: ${proj.progress}%; background: var(--gradient-pink);"></div>
+                                </div>
+                                <small>${proj.progress}%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-sm btn-secondary" onclick="viewProject('${proj.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="editProject('${proj.id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadActivitiesMobileView() {
+            const container = document.getElementById('activitiesMobileView');
+            if (!container) return;
+            
+            // Sort activities by date (newest first)
+            const sortedActivities = [...appData.activities].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            ).slice(0, 10);
+            
+            container.innerHTML = sortedActivities.map(activity => `
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-primary">SY</div>
+                            <div class="ms-3">
+                                <strong>System</strong>
+                                <div class="text-muted small">${new Date(activity.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            </div>
+                        </div>
+                        <span class="status-badge badge-success">Success</span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-field" style="grid-column: span 2;">
+                            <div class="mobile-card-label">Action</div>
+                            <div class="mobile-card-value">${activity.action}</div>
+                        </div>
+                        <div class="mobile-card-field">
+                            <div class="mobile-card-label">Module</div>
+                            <div class="mobile-card-value">${activity.module.charAt(0).toUpperCase() + activity.module.slice(1)}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== SAMPLE DATA ==========
+        function loadSampleData() {
+            // Sample Employees
+            appData.employees = [
+                {
+                    id: 'EMP-001',
+                    name: 'John Doe',
+                    email: 'john.doe@company.com',
+                    phone: '+1 (555) 123-4567',
+                    department: 'Engineering',
+                    position: 'Senior Developer',
+                    joinDate: '2022-03-15',
+                    salary: '85000',
+                    status: 'active',
+                    createdAt: '2022-03-15T09:00:00Z'
+                },
+                {
+                    id: 'EMP-002',
+                    name: 'Jane Smith',
+                    email: 'jane.smith@company.com',
+                    phone: '+1 (555) 234-5678',
+                    department: 'Sales',
+                    position: 'Sales Manager',
+                    joinDate: '2021-08-22',
+                    salary: '75000',
+                    status: 'active',
+                    createdAt: '2021-08-22T09:00:00Z'
+                },
+                {
+                    id: 'EMP-003',
+                    name: 'Alex Johnson',
+                    email: 'alex.johnson@company.com',
+                    phone: '+1 (555) 345-6789',
+                    department: 'Marketing',
+                    position: 'Marketing Director',
+                    joinDate: '2020-11-05',
+                    salary: '90000',
+                    status: 'active',
+                    createdAt: '2020-11-05T09:00:00Z'
+                },
+                {
+                    id: 'EMP-004',
+                    name: 'Sarah Williams',
+                    email: 'sarah.williams@company.com',
+                    phone: '+1 (555) 456-7890',
+                    department: 'HR',
+                    position: 'HR Manager',
+                    joinDate: '2023-01-10',
+                    salary: '65000',
+                    status: 'active',
+                    createdAt: '2023-01-10T09:00:00Z'
+                },
+                {
+                    id: 'EMP-005',
+                    name: 'Michael Brown',
+                    email: 'michael.brown@company.com',
+                    phone: '+1 (555) 567-8901',
+                    department: 'Finance',
+                    position: 'Financial Analyst',
+                    joinDate: '2021-06-15',
+                    salary: '70000',
+                    status: 'active',
+                    createdAt: '2021-06-15T09:00:00Z'
+                }
+            ];
+            
+            // Sample Attendance
+            const today = new Date().toISOString().split('T')[0];
+            appData.attendance = [
+                {
+                    id: 'ATT-001',
+                    employeeId: 'EMP-001',
+                    employeeName: 'John Doe',
+                    date: today,
+                    checkIn: '09:05',
+                    checkOut: '17:30',
+                    status: 'present',
+                    notes: '',
+                    hours: 8.4,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'ATT-002',
+                    employeeId: 'EMP-002',
+                    employeeName: 'Jane Smith',
+                    date: today,
+                    checkIn: '08:55',
+                    checkOut: '17:15',
+                    status: 'present',
+                    notes: '',
+                    hours: 8.3,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'ATT-003',
+                    employeeId: 'EMP-003',
+                    employeeName: 'Alex Johnson',
+                    date: today,
+                    checkIn: '10:15',
+                    checkOut: '18:00',
+                    status: 'late',
+                    notes: 'Traffic delay',
+                    hours: 7.8,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'ATT-004',
+                    employeeId: 'EMP-004',
+                    employeeName: 'Sarah Williams',
+                    date: today,
+                    checkIn: '09:00',
+                    checkOut: '17:00',
+                    status: 'present',
+                    notes: '',
+                    hours: 8.0,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'ATT-005',
+                    employeeId: 'EMP-005',
+                    employeeName: 'Michael Brown',
+                    date: today,
+                    checkIn: '',
+                    checkOut: '',
+                    status: 'absent',
+                    notes: 'Sick leave',
+                    hours: 0,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            
+            // Sample Leaves
+            appData.leaves = [
+                {
+                    id: 'LEAVE-001',
+                    employeeId: 'EMP-002',
+                    employeeName: 'Jane Smith',
+                    type: 'sick',
+                    fromDate: today,
+                    toDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+                    days: 2,
+                    reason: 'Flu symptoms',
+                    emergencyContact: '+1 (555) 111-2222',
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'LEAVE-002',
+                    employeeId: 'EMP-004',
+                    employeeName: 'Sarah Williams',
+                    type: 'annual',
+                    fromDate: new Date(Date.now() + 86400000 * 7).toISOString().split('T')[0],
+                    toDate: new Date(Date.now() + 86400000 * 14).toISOString().split('T')[0],
+                    days: 7,
+                    reason: 'Annual vacation',
+                    emergencyContact: '+1 (555) 333-4444',
+                    status: 'approved',
+                    createdAt: new Date(Date.now() - 86400000 * 3).toISOString()
+                }
+            ];
+            
+            // Sample Projects
+            appData.projects = [
+                {
+                    id: 'PROJ-001',
+                    name: 'E-Commerce Platform',
+                    client: 'RetailCorp',
+                    manager: 'John Doe',
+                    managerId: 'EMP-001',
+                    startDate: '2024-01-15',
+                    endDate: '2024-06-30',
+                    budget: '150000',
+                    priority: 'high',
+                    description: 'Developing a complete e-commerce solution',
+                    status: 'in-progress',
+                    progress: 75,
+                    createdAt: '2024-01-15T09:00:00Z'
+                },
+                {
+                    id: 'PROJ-002',
+                    name: 'Mobile App Development',
+                    client: 'TechStart Inc',
+                    manager: 'Alex Johnson',
+                    managerId: 'EMP-003',
+                    startDate: '2024-03-01',
+                    endDate: '2024-08-31',
+                    budget: '120000',
+                    priority: 'medium',
+                    description: 'iOS and Android app development',
+                    status: 'in-progress',
+                    progress: 45,
+                    createdAt: '2024-03-01T09:00:00Z'
+                },
+                {
+                    id: 'PROJ-003',
+                    name: 'Website Redesign',
+                    client: 'Global Finance',
+                    manager: 'Jane Smith',
+                    managerId: 'EMP-002',
+                    startDate: '2024-02-01',
+                    endDate: '2024-04-30',
+                    budget: '80000',
+                    priority: 'low',
+                    description: 'Complete website redesign and development',
+                    status: 'completed',
+                    progress: 100,
+                    createdAt: '2024-02-01T09:00:00Z'
+                }
+            ];
+            
+            // Sample Activities
+            appData.activities = [
+                {
+                    id: 'ACT-001',
+                    action: 'System initialized successfully',
+                    module: 'system',
+                    createdAt: new Date(Date.now() - 3600000).toISOString()
+                },
+                {
+                    id: 'ACT-002',
+                    action: 'User logged in: Admin User',
+                    module: 'auth',
+                    createdAt: new Date(Date.now() - 1800000).toISOString()
+                },
+                {
+                    id: 'ACT-003',
+                    action: 'Added new employee: John Doe',
+                    module: 'hr',
+                    createdAt: new Date(Date.now() - 900000).toISOString()
+                },
+                {
+                    id: 'ACT-004',
+                    action: 'Created project: E-Commerce Platform',
+                    module: 'projects',
+                    createdAt: new Date(Date.now() - 600000).toISOString()
+                },
+                {
+                    id: 'ACT-005',
+                    action: 'Marked attendance for Jane Smith',
+                    module: 'attendance',
+                    createdAt: new Date(Date.now() - 300000).toISOString()
+                }
+            ];
+        }
+
+        // ========== HELPER FUNCTIONS ==========
+        function showNotification(message, type) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <strong>${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}</strong>
+                        <div class="small">${message}</div>
+                    </div>
+                    <button class="btn btn-sm btn-outline" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 500);
+            }, 5000);
+        }
+
+        function addActivity(action, module) {
+            const activity = {
+                id: 'ACT-' + Date.now(),
+                action: action,
+                module: module,
+                createdAt: new Date().toISOString()
+            };
+            
+            appData.activities.unshift(activity);
+            
+            // Update activities display if on dashboard
+            if (appData.currentModule === 'dashboard') {
+                loadActivities();
+                loadActivitiesMobileView();
+            }
+        }
+
+        function updateBadgeCounts() {
+            // Employee count
+            const employeeCount = document.getElementById('employeeCount');
+            if (employeeCount) {
+                employeeCount.textContent = appData.employees.length;
+            }
+            
+            // Leave count
+            const leaveCount = document.getElementById('leaveCount');
+            if (leaveCount) {
+                const pendingLeaves = appData.leaves.filter(l => l.status === 'pending').length;
+                leaveCount.textContent = pendingLeaves;
+            }
+            
+            // Project count
+            const projectCount = document.getElementById('projectCount');
+            if (projectCount) {
+                projectCount.textContent = appData.projects.length;
+            }
+        }
+
+        // ========== CHART FUNCTIONS ==========
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                appData.revenueChart = new Chart(revenueCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: [85000, 92000, 105000, 120000, 135000, 142850],
+                            borderColor: '#ff4d8d',
+                            backgroundColor: 'rgba(255, 77, 141, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { 
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Department Chart
+            const deptCtx = document.getElementById('departmentChart');
+            if (deptCtx) {
+                appData.departmentChart = new Chart(deptCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Engineering', 'Sales', 'Marketing', 'HR', 'Finance'],
+                        datasets: [{
+                            data: [45, 25, 15, 8, 7],
+                            backgroundColor: [
+                                '#ff4d8d', '#4d94ff', '#ff85b3', '#85b8ff', '#ffc2d6'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateRevenueChart() {
+            const period = document.getElementById('revenuePeriod').value;
+            let labels, data;
+            
+            switch(period) {
+                case 'monthly':
+                    labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    data = [85000, 92000, 105000, 120000, 135000, 142850, 155000, 168000, 175000, 182000, 190000, 198000];
+                    break;
+                case 'quarterly':
+                    labels = ['Q1', 'Q2', 'Q3', 'Q4'];
+                    data = [327000, 437850, 498000, 570000];
+                    break;
+                case 'yearly':
+                    labels = ['2020', '2021', '2022', '2023', '2024'];
+                    data = [980000, 1120000, 1350000, 1580000, 1850000];
+                    break;
+            }
+            
+            if (appData.revenueChart) {
+                appData.revenueChart.data.labels = labels;
+                appData.revenueChart.data.datasets[0].data = data;
+                appData.revenueChart.update();
+            }
+        }
+
+        // ========== UTILITY FUNCTIONS ==========
+        function searchEmployees() {
+            const searchTerm = document.getElementById('employeeSearch').value.toLowerCase();
+            const filtered = appData.employees.filter(emp => 
+                emp.name.toLowerCase().includes(searchTerm) ||
+                emp.email.toLowerCase().includes(searchTerm) ||
+                emp.department.toLowerCase().includes(searchTerm) ||
+                emp.position.toLowerCase().includes(searchTerm)
+            );
+            
+            const tableBody = document.querySelector('#employeesTable tbody');
+            if (tableBody) {
+                tableBody.innerHTML = filtered.map(emp => `
+                    <tr>
+                        <td>${emp.id}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar avatar-primary">${emp.name.split(' ').map(n => n[0]).join('')}</div>
+                                <div class="ms-3">
+                                    <strong>${emp.name}</strong>
+                                    <div class="text-muted small">${emp.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${emp.department}</td>
+                        <td>${emp.position}</td>
+                        <td>${emp.email}</td>
+                        <td>${emp.phone}</td>
+                        <td>
+                            <span class="status-badge ${emp.status === 'active' ? 'badge-success' : emp.status === 'on-leave' ? 'badge-warning' : 'badge-danger'}">
+                                ${emp.status.charAt(0).toUpperCase() + emp.status.slice(1)}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-secondary" onclick="viewEmployee('${emp.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="editEmployee('${emp.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="deleteEmployee('${emp.id}')" style="color: var(--pink-dark);">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function initializeSearch() {
+            const searchInput = document.getElementById('globalSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    if (searchTerm.length >= 2) {
+                        performGlobalSearch(searchTerm);
+                    }
+                });
+            }
+        }
+
+        function performGlobalSearch(term) {
+            showNotification(`Searching for: ${term}`, 'info');
+        }
+
+        function openAddModal(type) {
+            showNotification(`Add ${type} modal would open here`, 'info');
+        }
+
+        function exportData(type) {
+            showNotification(`Exporting ${type} data...`, 'info');
+            setTimeout(() => {
+                showNotification(`${type} data exported successfully!`, 'success');
+            }, 1000);
+        }
+
+        // Stub functions for UI actions
+        function viewEmployee(id) {
+            showNotification(`Viewing employee ${id}`, 'info');
+        }
+
+        function editEmployee(id) {
+            showNotification(`Editing employee ${id}`, 'info');
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                showNotification(`Employee ${id} deleted`, 'success');
+            }
+        }
+
+        function viewAttendance(id) {
+            showNotification(`Viewing attendance ${id}`, 'info');
+        }
+
+        function editAttendance(id) {
+            showNotification(`Editing attendance ${id}`, 'info');
+        }
+
+        function viewLeave(id) {
+            showNotification(`Viewing leave ${id}`, 'info');
+        }
+
+        function viewProject(id) {
+            showNotification(`Viewing project ${id}`, 'info');
+        }
+
+        function editProject(id) {
+            showNotification(`Editing project ${id}`, 'info');
+        }
+
+        function filterLeaves(status) {
+            showNotification(`Filtering leaves by ${status}`, 'info');
+        }
+
+        function filterProjects(status) {
+            showNotification(`Filtering projects by ${status}`, 'info');
+        }
+
+        function filterTasks(priority) {
+            showNotification(`Filtering tasks by ${priority} priority`, 'info');
+        }
+
+        function loadInventory() {
+            // Implementation for inventory loading
+        }
+
+        function loadFinance() {
+            // Implementation for finance loading
+        }
+
+        function loadCustomers() {
+            // Implementation for customers loading
+        }
+
+        function loadTasks() {
+            // Implementation for tasks loading
+        }
+
+        function loadSettings() {
+            // Implementation for settings loading
+        }
+
+        function saveSettings() {
+            showNotification('Settings saved successfully!', 'success');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset all settings to default?')) {
+                showNotification('Settings reset to default!', 'info');
+            }
+        }
+
+        function filterFinance() {
+            showNotification('Filtering finance data', 'info');
+        }
+
+        function searchInventory() {
+            showNotification('Searching inventory', 'info');
+        }
+
+        function loadInventoryMobileView() {
+            // Implementation for inventory mobile view
+        }
+    </script>
+</body>
+</html>
